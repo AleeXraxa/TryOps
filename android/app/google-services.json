@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "144001886374",
+    "project_id": "tryops-a4e8b",
+    "storage_bucket": "tryops-a4e8b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:144001886374:android:86f9414c5422637374ac67",
+        "android_client_info": {
+          "package_name": "com.example.tryops"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyNucxkr-Hy9EfjRNAcAo0mbReJIWZKtE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
