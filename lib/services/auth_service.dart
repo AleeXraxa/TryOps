@@ -62,6 +62,23 @@ class AuthService {
     await _auth.signOut();
   }
 
+  Future<User?> getCurrentUser() async {
+    final currentUser = _auth.currentUser;
+    if (currentUser != null) {
+      final userDoc = await _firestore
+          .collection('users')
+          .doc(currentUser.uid)
+          .get();
+      if (userDoc.exists) {
+        return User.fromMap(
+          userDoc.data() as Map<String, dynamic>,
+          currentUser.uid,
+        );
+      }
+    }
+    return null;
+  }
+
   String _getAuthErrorMessage(firebase_auth.FirebaseAuthException e) {
     switch (e.code) {
       case 'user-not-found':
