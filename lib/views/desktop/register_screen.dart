@@ -4,6 +4,8 @@ import 'package:lottie/lottie.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/secondary_button.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../services/auth_service.dart';
+import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -22,6 +24,8 @@ class _RegisterScreenState extends State<RegisterScreen>
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isLoading = false;
+  final AuthService _authService = AuthService();
 
   @override
   void initState() {
@@ -51,10 +55,32 @@ class _RegisterScreenState extends State<RegisterScreen>
     super.dispose();
   }
 
-  void _onRegister() {
+  void _onRegister() async {
     if (_formKey.currentState?.validate() ?? false) {
-      // Placeholder for register logic
-      print('Register pressed');
+      setState(() {
+        _isLoading = true;
+      });
+      try {
+        await _authService.registerUser(
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
+          fullName: _fullNameController.text.trim(),
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Registration successful! Please login.')),
+        );
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => LoginScreen()),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
+      } finally {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -219,10 +245,15 @@ class _RegisterScreenState extends State<RegisterScreen>
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: PrimaryButton(
-                                          text: 'Register',
-                                          onPressed: _onRegister,
-                                        ),
+                                        child: _isLoading
+                                            ? Center(
+                                                child:
+                                                    CircularProgressIndicator(),
+                                              )
+                                            : PrimaryButton(
+                                                text: 'Register',
+                                                onPressed: _onRegister,
+                                              ),
                                       ),
                                       SizedBox(width: 20.w),
                                       Expanded(

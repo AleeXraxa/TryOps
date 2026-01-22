@@ -4,6 +4,7 @@ import 'package:lottie/lottie.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/secondary_button.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../services/auth_service.dart';
 import 'register_screen.dart';
 import 'desktop_base.dart';
 
@@ -49,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
-  void _onLogin() {
+  void _onLogin() async {
     if (_formKey.currentState?.validate() ?? false) {
       showDialog(
         context: context,
@@ -58,6 +59,94 @@ class _LoginScreenState extends State<LoginScreen>
           return PleaseWaitDialog();
         },
       );
+      try {
+        final authService = AuthService();
+        await authService.loginUser(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+        if (!mounted) return;
+        Navigator.of(context).pop(); // Close loading dialog
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => DesktopBase()),
+        );
+      } catch (e) {
+        if (!mounted) return;
+        Navigator.of(context).pop(); // Close loading dialog
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              child: Container(
+                width: 400.w,
+                padding: EdgeInsets.all(32.w),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.95),
+                  borderRadius: BorderRadius.circular(16.w),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 20.w,
+                      offset: Offset(0, 4.w),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: Color(0xFF667eea),
+                      size: 48.w,
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      'Login Error',
+                      style: TextStyle(
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2D3748),
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Text(
+                      e.toString().replaceFirst('Exception: ', ''),
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        color: Color(0xFF4A5568),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 24.h),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xFF667eea),
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.w),
+                          ),
+                        ),
+                        child: Text(
+                          'OK',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      }
     }
   }
 
@@ -247,15 +336,7 @@ class _PleaseWaitDialogState extends State<PleaseWaitDialog>
       vsync: this,
     );
     _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
-    _controller.forward();
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        Navigator.of(context).pop(); // Close dialog
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => DesktopBase()),
-        );
-      }
-    });
+    _controller.repeat(); // Repeat the animation for continuous loading
   }
 
   @override
